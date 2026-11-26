@@ -1,1 +1,1 @@
-"""Commerce Analytics Data Platform application packages."""
+"""Commerce Data Batch Pipeline application packages."""

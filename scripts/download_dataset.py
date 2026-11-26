@@ -17,7 +17,7 @@ def project_root() -> Path:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Download the Olist dataset used by the Commerce Analytics Data Platform.",
+        description="Download the Olist dataset used by the Commerce Data Batch Pipeline.",
     )
     parser.add_argument(
         "--output-dir",
