@@ -34,6 +34,21 @@ Metabase 관리 화면에서 DuckDB Connection의 `Database file`에 `/serving/m
 
 관리자 API로 Connection Gate를 자동 검증할 때는 로컬 `.env`에만 `METABASE_API_KEY`를 설정하고 요청의 `X-API-Key` 헤더에 전달한다. 실제 key를 저장소·문서·로그에 기록하지 않는다.
 
+## 관리자 비밀번호 재설정
+
+첫 접속 때 만든 로그인 계정은 Metabase 앱 DB에 저장된다. 관리자 이메일을 확인한 뒤 Metabase를 중지하고 재설정 토큰을 발급한다. 명령의 `admin@example.com`은 확인한 이메일로 바꾼다.
+
+```bash
+docker compose exec postgres sh -c \
+  'psql -U "$METABASE_DB_USER" -d "$METABASE_DB_NAME" -c "select email, is_superuser from core_user"'
+docker compose --profile bi stop metabase
+docker compose --profile bi run --rm --no-deps --entrypoint "" metabase \
+  java -jar /app/metabase.jar reset-password 'admin@example.com'
+docker compose --profile bi up -d metabase
+```
+
+`http://localhost:3000/auth/reset_password/<토큰>`에서 발급받은 토큰으로 새 비밀번호를 설정한다.
+
 ## 갱신과 최신 상태 확인
 
 운영에서는 `warehouse_pipeline_dag`가 게시 → 서빙 내보내기 → Metabase 재지정 →
