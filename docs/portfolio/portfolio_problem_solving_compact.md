@@ -2,7 +2,7 @@
 
 - 상태: 초안
 - 적용 범위: 데이터 엔지니어 직무 지원용 포트폴리오, README 문제 해결 단락에 들어간 3개 항목
-- 근거: [포트폴리오 문제 해결 후보](portfolio_problem_solving.md)의 1, 2, 3번과 README 문제 해결 경험 단락
+- 근거: [포트폴리오 문제 해결 후보](portfolio_problem_solving.md)의 1, 2, 4번과 README 문제 해결 경험 단락
 
 ## 프로젝트 이름
 
@@ -13,85 +13,87 @@
 일정 : 2026.09 ~ 2026.11
 기술 스택 : Python, Apache Airflow, PostgreSQL, SeaweedFS, DuckDB, dbt, Docker
 참여 인원 : 1인 (데이터 엔지니어)
-서비스 : Olist 커머스 데이터를 Data Lake로 증분 수집하고 Data Warehouse에서 분석용 Mart로 가공하는 배치 ELT 파이프라인
+서비스 : Olist 커머스 데이터를 증분 수집하고 Star Schema 기반 Mart로 가공하는 배치 ELT 파이프라인
 
-- dbt 테스트 실패 시 전체 Mart 게시 차단, dbt group 기반 도메인별 부분 게시로 보류 Mart 테이블 13→4개 축소
-- 고객 SCD2 구축 시 계정별 주소가 사람 이력에 섞여 Contract 위반, 계정과 사람 Grain 분리로 122→0건
-- Data Lake 적재 커밋 시 만료된 Lease 소유자의 커밋이 버전 검사 통과, PostgreSQL FOR UPDATE 소유권 검사로 차단해 객체 등록 1→0건
-- 워터마크 기반 PostgreSQL 증분 추출 및 SeaweedFS Data Lake Parquet 적재 구현
-- DuckDB Data Warehouse 기반 dbt Star Schema Mart 구축 및 Grain별 선집계로 이중 집계 방지
-- Airflow DAG 기반 테이블별 병렬 추출, dbt build, Mart 게시 배치 파이프라인 구축
+- 테스트 실패 시 막히던 Mart 게시를 dbt group 기반 부분 게시로 바꿔 보류 테이블 13→4개 축소
+- 고객 SCD2에 계정별 주소가 섞여 생긴 이력 충돌을 계정과 고객 Grain 분리로 해소
+- 객체 키 충돌로 막히던 Airflow 수집 재시도를 미커밋 객체 선별 삭제로 복구해 장애 3종 재시도 성공
+- 워터마크 기준으로 PostgreSQL 데이터를 증분 추출해 SeaweedFS에 Parquet으로 적재
+- DuckDB와 dbt 기반 Star Schema Mart 구축 및 Grain별 선집계로 이중 집계 방지
+- 테이블별 병렬 추출부터 dbt build, Mart 게시까지 Airflow DAG로 구성
 
-### 1. dbt 테스트 실패 시 전체 Mart 게시 차단, dbt group 기반 도메인별 부분 게시로 보류 Mart 테이블 13→4개 축소
+### 1. 테스트 실패 시 막히던 Mart 게시를 dbt group 기반 부분 게시로 바꿔 보류 테이블 13→4개 축소
 
 **아키텍처**
 
-![dbt group 도메인 분리 Publish Gate 흐름](../../images/portfolio/problem1-publish-gate-domain-split-flow.png)
+![dbt group 도메인 분리 WAP 흐름](../../images/portfolio/problem1-publish-gate-domain-split-flow.png)
 
 **문제 정의**
 
-- 구독 도메인만 실패한 실행에서 정상 주문 5행까지 미게시되어 주문 시각 600초 지연
-- 실패가 고쳐질 때까지 매 실행 같은 차단 반복
-- 일관성을 우선하기 위해 초기 Publish Gate는 dbt 테스트 하나만 실패해도 전체 게시를 막고 마지막 성공 Mart를 유지하도록 만든 것이 원인
+- 구독 도메인만 실패한 실험에서 정상 주문 5행이 게시되지 않아, 게시본의 최신 주문 시각이 새 빌드보다 10분 뒤처짐
+- 실패 원인을 수정할 때까지 실행마다 게시가 차단돼, 구독과 무관한 주문 지표도 갱신 중단
+- 초기 WAP 게시 단계를 일관성 우선으로 설계해, dbt 테스트가 하나만 실패해도 전체 게시를 막은 것이 원인
 
 **해결 과정**
 
 - 지표 계층 `rpt_*`는 `severity: warn`으로 낮추고 Fact, Dimension은 `error` 유지
-- dbt Manifest에서 `ref`와 `error` 테스트 공동 참조를 분석해, 두 묶음을 잇는 고객, 날짜 Dimension을 `shared`로 분리하고 한쪽만 보류해도 다른 테스트가 깨지지 않도록 함
-- dbt `group`으로 모델을 `orders`, `subscriptions`, `shared` 도메인으로 나누고, 한 도메인만 실패하면 그 도메인 Mart 테이블만 직전 게시 값으로 되돌린 뒤 게시
-- `shared` 실패, 두 도메인 동시 실패, 복원 뒤 공유 Dimension 경계 테스트 실패는 전체 차단 유지
+- dbt Manifest의 `ref`와 `error` 테스트 참조를 분석한 뒤, 주문과 구독이 공유하는 `dim_customer`, `dim_date`를 `shared` 도메인으로 분리해 한쪽만 보류해도 다른 쪽 테스트가 깨지지 않도록 구성
+- dbt `group`으로 게시 범위를 나누고, `orders`나 `subscriptions` 중 하나만 실패하면 해당 도메인 Mart만 직전 게시 값으로 복원한 뒤 게시
+- `shared` 도메인 실패, 두 도메인 동시 실패, 복원 뒤 `shared` 도메인과의 경계 테스트 실패는 전체 차단 유지
 
 **결과**
 
-- 같은 기준 사본에서 분리 기능만 끄고 켠 비교에서 보류 Mart 테이블 13개 → 4개, 보류 주문 5행 → 0행
-- 공유 Dimension 경계가 깨지는 조건을 주입하면 전체 차단으로 전환, 게시본 해시는 기준 사본과 동일
-- 부분 게시 다음 실행에서 Mart 테이블 13개 해시가 한 번에 게시한 결과와 모두 일치
-- Airflow DAG 실행에서도 구독만 보류되고 주문 Fact 99,849 → 99,869행 게시
+- 구독 실패 시 구독 도메인만 보류해 Mart 보류 테이블 13→4개, 미게시 정상 주문 5→0행
+- 복원 후 `shared` 경계 테스트가 실패하면 전체 게시를 차단해 기존 게시본 해시 유지
+- 다음 실행에서 보류 도메인을 다시 계산한 뒤 Mart 13개 테이블의 해시가 일괄 게시 결과와 일치
+- Airflow DAG에서도 구독만 보류하고 주문을 게시해, 게시본 `fct_order` 99,849→99,869행
 
-### 2. 고객 SCD2 구축 시 계정별 주소가 사람 이력에 섞여 Contract 위반, 계정과 사람 Grain 분리로 122→0건
+### 2. 고객 SCD2에 계정별 주소가 섞여 생긴 이력 충돌을 계정과 고객 Grain 분리로 해소
 
 **아키텍처**
 
-![고객 SCD2 계정과 사람 Grain 분리 구조](../../images/portfolio/problem2-scd2-grain-split-v2.png)
+![고객 SCD2 계정과 고객 Grain 분리 구조](../../images/portfolio/problem2-scd2-grain-split-v2.png)
 
 **문제 정의**
 
-- 고객 이력 모델의 Contract 검사에서 같은 사람, 같은 `updated_at`에 해시가 다른 행 122건 발생
-- Olist는 주문마다 `customer_id` 계정을 새로 발급해, 재구매 고객 2,997명 중 122명이 계정마다 다른 주소를 동시에 사용하고 이 수가 실패 122건과 일치
-- 사람 단위 `customer_unique_id`를 키로 잡으면서 사람 단위로는 여러 값을 갖는 계정 단위 주소 `city`, `state`를 추적 속성에 넣은 것을 원인으로 판단
+- 고객 SCD2 구축 중 해시 충돌 테스트에서 같은 고객, 같은 `updated_at`에 해시가 다른 행 122건 발생
+- Olist는 주문마다 `customer_id`를 새로 발급
+- 재구매 고객 2,997명 중 계정마다 다른 주소를 동시에 사용하는 고객이 122명으로, 실패 건수와 일치
+- `customer_unique_id`를 고객 단위 키로 잡으면서, 한 고객이 계정마다 다른 `city`, `state`를 가질 수 있는 구조가 원인
 
 **해결 과정**
 
-- 주문 시각으로 `updated_at`을 만들면 검사는 통과하지만, 동시에 사용하는 주소가 이사한 것처럼 기록되기 때문에 기각
+- 주문 시각으로 `updated_at`을 만들면 검사는 통과하지만, 동시에 사용하는 주소가 이사한 것처럼 기록돼 채택하지 않음
 - `customer_id` 단위 속성인 `city`, `state`를 SCD2에서 분리해 주문 모델에서 주문 시점 계정 값으로 사용
-- SCD2 추적 속성은 사람 단위 멤버십 등급만 남기고, PK `customer_unique_id`인 등급 테이블로 분리해 한 사람 한 값을 DB 제약으로 보장
+- SCD2는 고객 단위 속성인 멤버십 등급만 추적
+- 등급을 `customer_unique_id`가 PK인 테이블로 분리해 고객당 하나만 존재하도록 DB 제약으로 보장
 
 **결과**
 
-- 분리 후 사람 단위 속성 변경 1건을 증분 수집한 검증에서 `dbt build` 통과
-- 속성이 바뀐 사람의 고객 Dimension에 변경 전후 이력 두 행이 끊김 없이 이어지고, 구간 겹침 0건
+- 계정별 주소인 `city`, `state`를 고객 이력에서 분리한 뒤 dbt 해시 충돌 테스트 통과
+- 고객 속성 변경 1건을 증분 수집한 뒤 `dbt build` 통과, `dim_customer` 이력 두 행의 유효 기간에 공백과 겹침 없음
 
-### 3. Data Lake 적재 커밋 시 만료된 Lease 소유자의 커밋이 버전 검사 통과, PostgreSQL FOR UPDATE 소유권 검사로 차단해 객체 등록 1→0건
+### 3. 객체 키 충돌로 막히던 Airflow 수집 재시도를 미커밋 객체 선별 삭제로 복구해 장애 3종 재시도 성공
 
 **아키텍처**
 
-![커밋 시점 Lease 소유권 검사 흐름](../../images/portfolio/problem3-lease-fencing.png)
+![같은 배치 재시도 시 미커밋 객체 삭제 후 재업로드 흐름](../../images/portfolio/problem4-same-batch-retry-flow.png)
 
 **문제 정의**
 
-- 사전 Lease 확인과 커밋 사이에 Lease가 만료되면 이전 소유자의 커밋이 성공으로 끝나 객체 1건 등록
-- 인수한 정당한 소유자의 커밋은 버전 충돌로 실패하고, 인수자가 올린 객체는 고아로 남을 수 있음
-- 커밋 함수가 버전 조건 갱신만 확인하고 Lease 소유자는 확인하지 않은 것을 원인으로 판단
+- 객체 일부만 업로드된 뒤 수집이 실패하면, 같은 배치의 재시도가 `FileExistsError`로 매번 실패
+- Airflow의 첫 재시도가 키 충돌로 바로 실패해, 남은 재시도 없이 해당 시간대 DagRun 실패
+- 덮어쓰기를 막으려고 기존 객체 키를 거부하도록 설계했지만, 실패한 시도가 남긴 객체를 정리하지 않은 것이 원인
 
 **해결 과정**
 
-- 커밋 트랜잭션 첫 문장에서 워터마크 행을 `SELECT ... FOR UPDATE`로 잠가 커밋 도중 다른 실행의 Lease 인수를 막음
-- 잠근 상태에서 Lease 소유자와 만료 시각을 확인한 뒤에만 버전 조건 갱신 진행
-- Lease 조건을 버전 조건 갱신의 WHERE에 합치는 방식은 실패 원인이 구분되지 않아 기각
-- 소유권 상실은 `TableLeaseOwnershipLostError`, 버전 충돌은 `WatermarkConflictError`로 분리
+- 메타데이터에 커밋 기록이 없는 객체를 미커밋 객체로 판단하고, 재시도 시 해당 배치의 객체 키 4개만 삭제한 뒤 다시 업로드
+- 삭제 직전에 테이블 수집 권한을 다시 확인해, 다른 실행이 처리 중인 객체를 지우지 않도록 구성
+- 덮어쓰기를 허용하면 커밋된 객체까지 바뀔 수 있어, 기존 키를 거부하는 조건부 PUT 유지
+- 남은 객체를 재사용하는 방식은 시도마다 `_run_id`, `_ingested_at`이 달라 해시로 동일 여부를 확인할 수 없어 채택하지 않음
 
 **결과**
 
-- 직접 호출로 재현한 수정 전후 비교에서 이전 소유자 커밋이 성공 대신 소유권 상실 예외로 거부됨
-- 등록 객체 1건 → 0건, 워터마크 버전 증가 1 → 0으로 메타데이터 불변
-- 인수 없이 Lease만 만료된 소유자도 만료 시각 검사에서 같은 예외로 커밋 거부
+- Parquet 업로드, `manifest.json` 업로드, 메타데이터 커밋에 장애를 주입한 3종 테스트에서 모두 같은 배치로 재시도 성공
+- 실제 Airflow에서도 `manifest.json` 업로드 실패 후 두 번째 시도에서 99,881행 수집 성공
+- 검증 전후 기존 Bronze 객체 1,177개와 메타데이터 585행 유지

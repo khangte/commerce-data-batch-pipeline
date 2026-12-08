@@ -1,1 +1,68 @@
-<mxfile><diagram id="flow" name="flow"><mxGraphModel page="0" background="#FFFFFF"><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="bg" parent="1" style="fillColor=#FFFFFF;strokeColor=none;" value="" vertex="1"><mxGeometry x="-80" y="-80" width="1290" height="290" as="geometry"/></mxCell><mxCell id="dbt" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=2;verticalAlign=bottom;spacingBottom=12;fontSize=15;fontStyle=1;fillColor=#FFFFFF;strokeColor=#FF694B;fontColor=#E5533A;" value="" vertex="1"><mxGeometry x="0" y="0" width="170" height="130" as="geometry"/></mxCell><mxCell id="dbt_l" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#FF694B;whiteSpace=nowrap;" value="dbt" vertex="1"><mxGeometry x="0" y="34.0" width="170" height="62" as="geometry"/></mxCell><mxCell id="gate" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=2;verticalAlign=bottom;spacingBottom=12;fontSize=15;fontStyle=1;fillColor=#EFF6FF;strokeColor=#3776AB;fontColor=#1E5A8A;" value="dbt group" vertex="1"><mxGeometry x="450" y="0" width="200" height="130" as="geometry"/></mxCell><mxCell id="gate_l" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#3776AB;whiteSpace=nowrap;" value="Publish Gate" vertex="1"><mxGeometry x="450" y="24" width="200" height="62" as="geometry"/></mxCell><mxCell id="duck" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=2;verticalAlign=bottom;spacingBottom=12;fontSize=15;fontStyle=1;fillColor=#FFFFFF;strokeColor=#A16207;fontColor=#A16207;" value="" vertex="1"><mxGeometry x="930" y="0" width="200" height="130" as="geometry"/></mxCell><mxCell id="duck_l" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#A16207;whiteSpace=nowrap;" value="Data Warehouse" vertex="1"><mxGeometry x="930" y="34.0" width="200" height="62" as="geometry"/></mxCell><mxCell id="a1" parent="1" style="html=1;strokeColor=#EF4444;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;fontColor=#B91C1C;verticalAlign=bottom;labelBackgroundColor=none;" value="① 한 도메인 테스트 실패" edge="1"><mxGeometry relative="1" as="geometry"><mxPoint x="170" y="40" as="sourcePoint"/><mxPoint x="450" y="40" as="targetPoint"/></mxGeometry></mxCell><mxCell id="a2" parent="1" style="html=1;strokeColor=#3776AB;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;fontColor=#1E5A8A;verticalAlign=bottom;labelBackgroundColor=none;" value="② 복원 후 경계 테스트" edge="1"><mxGeometry relative="1" as="geometry"><mxPoint x="450" y="105" as="sourcePoint"/><mxPoint x="170" y="105" as="targetPoint"/></mxGeometry></mxCell><mxCell id="a3" parent="1" style="html=1;strokeColor=#3776AB;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;fontColor=#1E5A8A;verticalAlign=bottom;labelBackgroundColor=none;" value="③ 실패 도메인만 보류하고 게시" edge="1"><mxGeometry relative="1" as="geometry"><mxPoint x="650" y="65" as="sourcePoint"/><mxPoint x="930" y="65" as="targetPoint"/></mxGeometry></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="65bd71144e">
+    <diagram id="flow" name="flow">
+        <mxGraphModel dx="847" dy="1075" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" background="#FFFFFF" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="bg" parent="1" style="fillColor=#FFFFFF;strokeColor=none;" value="" vertex="1">
+                    <mxGeometry height="370" width="1050" x="40" y="-100" as="geometry"/>
+                </mxCell>
+                <mxCell id="dbt" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=2;verticalAlign=bottom;spacingBottom=12;fontSize=15;fontStyle=1;fillColor=#FFFFFF;strokeColor=#FF694B;fontColor=#E5533A;" value="" vertex="1">
+                    <mxGeometry height="120" width="140" x="85" as="geometry"/>
+                </mxCell>
+                <mxCell id="dbt_l" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#FF694B;whiteSpace=nowrap;" value="dbt" vertex="1">
+                    <mxGeometry height="34" width="110" x="100" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="gate" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=2;verticalAlign=bottom;spacingBottom=12;fontSize=15;fontStyle=1;fillColor=#EFF6FF;strokeColor=#3776AB;fontColor=#1E5A8A;" value="dbt group" vertex="1">
+                    <mxGeometry height="120" width="240" x="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="gate_l" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#3776AB;whiteSpace=nowrap;" value="WAP" vertex="1">
+                    <mxGeometry height="62" width="180" x="470" y="29" as="geometry"/>
+                </mxCell>
+                <mxCell id="duck" parent="1" style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;strokeWidth=2;verticalAlign=bottom;spacingBottom=12;fontSize=15;fontStyle=1;fillColor=#FFFFFF;strokeColor=#A16207;fontColor=#A16207;" value="" vertex="1">
+                    <mxGeometry height="120" width="160" x="880" as="geometry"/>
+                </mxCell>
+                <mxCell id="duck_l" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#A16207;whiteSpace=nowrap;" value="DW" vertex="1">
+                    <mxGeometry height="34" width="160" x="880" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="block" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=2;dashed=1;fontSize=15;fontStyle=1;fillColor=#FEF2F2;strokeColor=#EF4444;fontColor=#B91C1C;" value="전체 차단" vertex="1">
+                    <mxGeometry height="50" width="220" x="450" y="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="a1" edge="1" parent="1" source="dbt" style="html=1;strokeColor=#EF4444;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;fontColor=#B91C1C;verticalAlign=bottom;labelBackgroundColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="gate" value="① 테스트 실패">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="170" y="65" as="sourcePoint"/>
+                        <mxPoint x="450" y="65" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="a2" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#3776AB;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;fontColor=#1E5A8A;verticalAlign=bottom;labelBackgroundColor=none;" value="② 복원 후 경계 테스트">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="500" y="-50"/>
+                            <mxPoint x="640" y="-50"/>
+                        </Array>
+                        <mxPoint x="500" as="sourcePoint"/>
+                        <mxPoint x="640" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="a3" edge="1" parent="1" source="gate" style="html=1;strokeColor=#3776AB;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;fontColor=#1E5A8A;verticalAlign=bottom;labelBackgroundColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="duck" value="③ 부분 게시">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="730" y="120" as="sourcePoint"/>
+                        <mxPoint x="1010" y="65" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="a4" edge="1" parent="1" source="gate" style="html=1;strokeColor=#EF4444;strokeWidth=2;dashed=1;endArrow=block;endFill=1;fontSize=15;fontColor=#B91C1C;align=left;spacingLeft=8;labelBackgroundColor=none;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="block" value="실패">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="570" y="130" as="sourcePoint"/>
+                        <mxPoint x="570" y="220" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dbt_logo" parent="1" style="shape=image;html=1;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyBmaWxsPSIjRkY2OTRCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+ZGJ0PC90aXRsZT48cGF0aCBkPSJNMTcuOTAwNCA5LjM3NjNhOC4xNDg4IDguMTQ4OCAwIDAgMC0zLjA0MjEtMy4xMjA2bDEuNzcwOC44Mzg1YTEwLjI4NzQgMTAuMjg3NCAwIDAgMSAzLjc0IDMuMDAwN2wzLjIzNC01LjkyOTVhMi44NTQ2IDIuODU0NiAwIDAgMC0uMDYxMS0yLjk2MDRDMjIuNzU2Ni4wMzcxIDIxLjIxMTItLjM0MDkgMTkuOTc1NC4zMzI3bC01Ljg3NDkgMy4yMTAxYTQuMzYxMiA0LjM2MTIgMCAwIDEtNC4xNzYxIDBMNC4xNzY5LjQwOGEyLjg1NDUgMi44NTQ1IDAgMCAwLTIuOTU5Mi4wNjMyYy0xLjE2NzMuNzg1My0xLjU0NTIgMi4zMy0uODcyMyAzLjU2NTVMMy41NSA5LjkxMDZhNC4zNjEyIDQuMzYxMiAwIDAgMSAwIDQuMTc3MmwtMy4xMjcyIDUuNzQzYTIuODYgMi44NiAwIDAgMCAuMDg1IDIuOTk3NGMuNzk0IDEuMTQzOCAyLjMyMjUgMS41MDU0IDMuNTQ0OC44Mzg1bDYuMDU4MS0zLjMwNDlhMTAuMjg3NyAxMC4yODc3IDAgMCAxLTMuMDA1MS0zLjc0NTRsLS44Mzc0LTEuNzcwOGE4LjE0OCA4LjE0OCAwIDAgMCAzLjEyMDYgMy4wNDIxbDEwLjU4MzIgNS43NzljMS4yMjEzLjY2NiAyLjc0ODEuMzA1NSAzLjU0MjYtLjgzNjNhMi44Njk5IDIuODY5OSAwIDAgMCAuMDc5Ni0zLjAwMThMMTcuOTAwNCA5LjM3NjN6bTMuMzgwMS03LjczNTFjLjYwMjIgMCAxLjA5MDQuNDg4MiAxLjA5MDQgMS4wOTA0cy0uNDg4MiAxLjA5MDQtMS4wOTA0IDEuMDkwNC0xLjA5MDQtLjQ4ODItMS4wOTA0LTEuMDkwNC40ODgyLTEuMDkwNCAxLjA5MDQtMS4wOTA0ek0yLjc0NDIgMy44MjJjLS42MDIyIDAtMS4wOTA0LS40ODgyLTEuMDkwNC0xLjA5MDRzLjQ4ODItMS4wOTA0IDEuMDkwNC0xLjA5MDQgMS4wOTA0LjQ4ODIgMS4wOTA0IDEuMDkwNFMzLjM0NjQgMy44MjIgMi43NDQyIDMuODIyem0wIDE4LjUzNjNjLS42MDIyIDAtMS4wOTA0LS40ODgyLTEuMDkwNC0xLjA5MDQgMC0uNjAyMi40ODgyLTEuMDkwNCAxLjA5MDQtMS4wOTA0czEuMDkwNC40ODgyIDEuMDkwNCAxLjA5MDRjMCAuNjAyMi0uNDg4MiAxLjA5MDQtMS4wOTA0IDEuMDkwNHptMTAuMzU4NS0xMS40NDg5Yy0xLjIwMDgtLjAwMzUtMi4xNzcuOTY3Mi0yLjE4MDUgMi4xNjc5YTIuMTczOCAyLjE3MzggMCAwIDAgLjcwNTIgMS42MDkxYy0xLjQ4NzItLjIwOTEtMi41MjM0LTEuNTg0My0yLjMxNDItMy4wNzE2LjIwOTEtMS40ODcyIDEuNTg0My0yLjUyMzQgMy4wNzE2LTIuMzE0MmEyLjcxOTQgMi43MTk0IDAgMCAxIDIuMzE0MiAyLjMxNDIgMi4xNjIzIDIuMTYyMyAwIDAgMC0xLjU5NjMtLjcwNTR6bTguMTc3OCAxMS40NDg5Yy0uNjAyMiAwLTEuMDkwNC0uNDg4Mi0xLjA5MDQtMS4wOTA0IDAtLjYwMjIuNDg4Mi0xLjA5MDQgMS4wOTA0LTEuMDkwNHMxLjA5MDQuNDg4MiAxLjA5MDQgMS4wOTA0YzAgLjYwMjItLjQ4ODIgMS4wOTA0LTEuMDkwNCAxLjA5MDR6Ii8+PC9zdmc+;" vertex="1">
+                    <mxGeometry height="34" width="34" x="138" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="duck_logo" parent="1" style="shape=image;html=1;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBmaWxsPSIjMDAwMDAwIiBkPSJNNjQgMTI4QzI4LjYgMTI4IDAgOTkuNCAwIDY0UzI4LjYgMCA2NCAwczY0IDI4LjYgNjQgNjQtMjguNiA2NC02NCA2NFoiLz48cGF0aCBmaWxsPSIjZmZmMTAwIiBkPSJNOTguMiA1NC41SDg1LjZ2MTguOWgxMi42YzUuMiAwIDkuNS00LjMgOS41LTkuNXMtNC4zLTkuNC05LjUtOS40Wk0yNC4yIDY0YzAgMTQuNiAxMS45IDI2LjUgMjYuNSAyNi41Uzc3LjIgNzguNiA3Ny4yIDY0IDY1LjMgMzcuNSA1MC43IDM3LjUgMjQuMiA0OS40IDI0LjIgNjRaIiBjbGFzcz0ic3QwIi8+PC9zdmc+Cg==;" vertex="1">
+                    <mxGeometry height="34" width="34" x="943" y="36" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
