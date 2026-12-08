@@ -1,0 +1,73 @@
+<mxfile host="65bd71144e">
+    <diagram id="flow" name="flow">
+        <mxGraphModel dx="663" dy="669" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" background="#FFFFFF" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="bg" parent="1" style="fillColor=#FFFFFF;strokeColor=none;" value="" vertex="1">
+                    <mxGeometry height="480" width="1240" x="-60" y="-40" as="geometry"/>
+                </mxCell>
+                <mxCell id="af" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=2;verticalAlign=bottom;spacingBottom=12;fontSize=15;fontStyle=1;fillColor=#FFFFFF;strokeColor=#017CEE;fontColor=#017CEE;" value="" vertex="1">
+                    <mxGeometry height="130" width="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="af_l" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#017CEE;whiteSpace=nowrap;" value="Airflow" vertex="1">
+                    <mxGeometry height="62" width="170" y="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="py" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=2;verticalAlign=bottom;spacingBottom=12;fontSize=15;fontStyle=1;fillColor=#EFF6FF;strokeColor=#3776AB;fontColor=#1E5A8A;" value="미커밋 키 삭제" vertex="1">
+                    <mxGeometry height="130" width="200" x="450" as="geometry"/>
+                </mxCell>
+                <mxCell id="py_l" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#3776AB;whiteSpace=nowrap;" value="Ingestion" vertex="1">
+                    <mxGeometry height="62" width="200" x="450" y="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=2;verticalAlign=bottom;spacingBottom=12;fontSize=15;fontStyle=1;fillColor=#FFFFFF;strokeColor=#0569B4;fontColor=#0569B4;" value="IfNoneMatch" vertex="1">
+                    <mxGeometry height="130" width="200" x="930" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw_l" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#0569B4;whiteSpace=nowrap;" value="Data Lake" vertex="1">
+                    <mxGeometry height="62" width="200" x="930" y="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="pg" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=2;verticalAlign=bottom;spacingBottom=12;fontSize=15;fontStyle=1;fillColor=#FFFFFF;strokeColor=#336791;fontColor=#336791;" value="" vertex="1">
+                    <mxGeometry height="130" width="170" x="465" y="270" as="geometry"/>
+                </mxCell>
+                <mxCell id="pg_l" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#336791;whiteSpace=nowrap;" value="Metadata" vertex="1">
+                    <mxGeometry height="62" width="170" x="465" y="304" as="geometry"/>
+                </mxCell>
+                <mxCell id="a1" edge="1" parent="1" style="html=1;strokeColor=#EF4444;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;fontColor=#B91C1C;verticalAlign=bottom;labelBackgroundColor=none;" value="① manifest.json PUT 503">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="650" y="40" as="sourcePoint"/>
+                        <mxPoint x="930" y="40" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="a2" edge="1" parent="1" style="html=1;strokeColor=#64748B;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;fontColor=#1F2937;verticalAlign=bottom;labelBackgroundColor=none;" value="② 같은 batch_id 재시도">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="170" y="65" as="sourcePoint"/>
+                        <mxPoint x="450" y="65" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="t3" parent="1" style="text;html=1;align=right;verticalAlign=middle;fontSize=15;fontColor=#1F2937;whiteSpace=nowrap;" value="③ 커밋 기록 없음 확인" vertex="1">
+                    <mxGeometry height="30" width="150" x="360" y="185" as="geometry"/>
+                </mxCell>
+                <mxCell id="a3" edge="1" parent="1" style="html=1;strokeColor=#64748B;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;fontColor=#1F2937;verticalAlign=bottom;labelBackgroundColor=none;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="520" y="130" as="sourcePoint"/>
+                        <mxPoint x="520" y="270" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="a4" edge="1" parent="1" style="html=1;strokeColor=#3776AB;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;fontColor=#1E5A8A;verticalAlign=bottom;labelBackgroundColor=none;" value="④ 자기 키 삭제 후 재업로드">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="650" y="105" as="sourcePoint"/>
+                        <mxPoint x="930" y="105" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="t5" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontColor=#1E5A8A;whiteSpace=nowrap;" value="⑤ COMMITTED 기록" vertex="1">
+                    <mxGeometry height="30" width="150" x="590" y="185" as="geometry"/>
+                </mxCell>
+                <mxCell id="a5" edge="1" parent="1" style="html=1;strokeColor=#3776AB;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;fontColor=#1E5A8A;verticalAlign=bottom;labelBackgroundColor=none;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="580" y="130" as="sourcePoint"/>
+                        <mxPoint x="580" y="270" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

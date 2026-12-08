@@ -264,5 +264,4 @@ docs/superpowers/
 .superpowers/
 README.md.bak
 
-*.drawio
-docs/portfolio/
+docs/portfolio/resume_portfolio_guide.md
