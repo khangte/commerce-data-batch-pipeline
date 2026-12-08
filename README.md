@@ -71,9 +71,9 @@
 
 ## 문제 해결 경험
 
-### 1. Publish Gate dbt group 도메인별 게시 전환: 전체 게시 차단 → 실패 도메인만 보류
+### 1. WAP dbt group 도메인별 게시 전환: 전체 게시 차단 → 실패 도메인만 보류
 
-- **문제**: dbt 테스트 하나만 실패해도 Publish Gate가 전체 게시를 막아, 구독 도메인 실패에 정상 주문까지 미게시
+- **문제**: dbt 테스트 하나만 실패해도 WAP 게시 단계가 전체 게시를 막아, 구독 도메인 실패에 정상 주문까지 미게시
 - **해결**: dbt `group`으로 도메인을 나누고 실패한 도메인 Mart 테이블만 직전 게시 값으로 되돌린 뒤 게시
 - **결과**: 구독 실패 시 보류 Mart 테이블 13개 → 4개, 부분 게시 다음 실행의 Mart 테이블 13개 해시가 한 번에 게시한 결과와 일치
 
@@ -82,36 +82,36 @@
 
 **아키텍처**
 
-![dbt group 도메인 분리 Publish Gate 흐름](images/portfolio/problem1-publish-gate-domain-split-flow.png)
+![dbt group 도메인 분리 WAP 흐름](images/portfolio/problem1-publish-gate-domain-split-flow.png)
 
 **문제 정의**
 
-- 구독 도메인만 실패한 실행에서 정상 주문 5행까지 미게시되어 주문 시각 600초 지연
-- 실패가 고쳐질 때까지 매 실행 같은 차단이 반복돼 구독과 무관한 주문 지표도 함께 멈춤
-- 일관성을 우선하기 위해 초기 Publish Gate는 dbt 테스트 하나만 실패해도 전체 게시를 막고 마지막 성공 Mart를 유지하도록 만든 것이 원인
+- 구독 도메인만 실패한 실행에서 주문 시각 600초 구간의 정상 주문 5행까지 미게시
+- 실패가 고쳐질 때까지 매 실행 같은 차단이 반복돼 구독과 무관한 주문 지표도 같이 멈춤
+- 일관성을 우선하기 위해 초기 WAP 게시 단계는 dbt 테스트 하나만 실패해도 전체 게시를 막고 마지막 성공 Mart를 유지하도록 만든 것이 원인
 
 **해결 과정**
 
 - 지표 계층 `rpt_*`는 `severity: warn`으로 낮추고 Fact, Dimension은 `error` 유지
-- dbt Manifest에서 `ref`와 `error` 테스트 공동 참조로 Mart를 이어 보고, 따로 보류해도 다른 테스트가 깨지지 않도록 두 묶음을 잇는 `dim_customer`, `dim_date`를 `shared`로 분리
-- dbt `group`으로 모델을 `orders`, `subscriptions`, `shared` 도메인으로 나누고, 실패가 한 도메인에만 있으면 그 도메인 Mart 테이블만 직전 게시 값으로 되돌린 뒤 게시
-- `shared` 실패, 두 도메인 동시 실패, 복원 뒤 공유 Dimension 경계 테스트 실패는 전체 차단 유지
+- dbt Manifest에서 `ref`와 `error` 테스트 공동 참조를 분석해, 한쪽만 보류해도 다른 테스트가 깨지지 않도록 주문과 구독 묶음을 함께 참조하는 `dim_customer`, `dim_date`를 `shared` 도메인으로 분리
+- dbt `group`으로 모델을 `orders`, `subscriptions`, `shared` 도메인으로 나누고, 도메인 하나만 실패하면 그 도메인 Mart 테이블만 직전 게시 값으로 되돌린 뒤 게시
+- `shared` 도메인 실패, 두 도메인 동시 실패, 복원 뒤 `shared` 도메인과의 경계 테스트 실패는 전체 차단 유지
 
 **결과**
 
-- 같은 기준 사본에서 분리 기능만 끄고 켠 비교에서 보류 Mart 테이블 13개 → 4개, 보류 주문 5행 → 0행
-- 공유 Dimension 경계가 깨지는 조건을 주입하면 전체 차단으로 전환, 게시본 해시는 기준 사본과 동일
-- 부분 게시 다음 실행에서 Mart 테이블 13개 해시가 한 번에 게시한 결과와 모두 일치
-- Airflow `warehouse_pipeline_dag`에서도 구독만 보류되고 `fct_order` 99,849 → 99,869행 게시
+- 구독 테스트 실패 시 구독 도메인만 되돌려 보류 Mart 테이블 13개 → 4개, 보류 주문 5행 → 0행
+- 복원 뒤 `shared` 도메인과의 경계 테스트 실패 시 전체 차단으로 전환해 기존 게시본 해시 변화 없음
+- 부분 게시 다음 실행에서 보류 도메인을 다시 계산해 Mart 테이블 13개 해시가 한 번에 게시한 결과와 일치
+- Airflow DAG 실행에서도 구독 도메인만 보류해 `fct_order` 99,849 → 99,869행 게시
 
 </details>
 
 ---
 
-### 2. 고객 SCD2 계정과 사람 Grain 분리: Contract 위반 122건 해소
+### 2. 고객 SCD2 계정과 고객 Grain 분리: 해시 충돌 테스트 실패 122건 해소
 
-- **문제**: 고객 SCD2에서 같은 사람, 같은 `updated_at`에 해시가 다른 행이 생겨 Contract 검사 122건 실패
-- **해결**: 계정 단위 주소 `city`, `state`를 SCD2에서 분리하고, 사람 단위 속성만 PK `customer_unique_id` 테이블로 관리
+- **문제**: 고객 SCD2에서 같은 고객, 같은 `updated_at`에 해시가 다른 행이 생겨 해시 충돌 테스트 122건 실패
+- **해결**: 계정 단위 주소 `city`, `state`를 SCD2에서 분리하고, 고객 단위 등급만 PK `customer_unique_id` 테이블로 관리
 - **결과**: 속성 변경 이력이 끊김 없이 이어지고 구간 겹침 0건
 
 <details>
@@ -119,60 +119,61 @@
 
 **아키텍처**
 
-![고객 SCD2 계정과 사람 Grain 분리 구조](images/portfolio/problem2-scd2-grain-split-v2.png)
+![고객 SCD2 계정과 고객 Grain 분리 구조](images/portfolio/problem2-scd2-grain-split-v2.png)
 
 **문제 정의**
 
-- 고객 SCD2 구축 중 `int_customer_history` Contract 검사에서 같은 사람, 같은 `updated_at`에 해시가 다른 행 122건 발생
+- 고객 SCD2 구축 중 해시 충돌 테스트에서 같은 고객, 같은 `updated_at`에 해시가 다른 행 122건 발생
 - Olist는 주문마다 `customer_id` 계정을 새로 발급해, 재구매 고객 2,997명 중 122명이 계정마다 다른 주소를 동시에 사용하고 이 수가 실패 122건과 일치
-- 사람 단위 `customer_unique_id`를 키로 잡으면서 계정마다 고정되고 사람 단위로는 여러 개인 주소 `city`, `state`를 추적 속성에 넣은 것을 원인으로 판단
+- `customer_unique_id`를 고객 단위 키로 잡으면서, 한 고객이 계정마다 다른 `city`, `state`를 가질 수 있는 구조가 원인
 
 **해결 과정**
 
 - 주문 시각으로 `updated_at`을 만들면 검사는 통과하지만, 동시에 사용하는 주소가 이사한 것처럼 기록되기 때문에 기각
-- `customer_id` 단위 속성인 `city`, `state`를 SCD2에서 분리해 `int_orders_enriched`에서 주문 시점 계정 값으로 사용
-- SCD2에는 사람 단위 속성만 남기고, 이를 PK `customer_unique_id`인 사람 단위 테이블로 분리해 한 사람 한 값을 DB 제약으로 보장
+- `customer_id` 단위 속성인 `city`, `state`를 SCD2에서 분리해 주문 모델에서 주문 시점 계정 값으로 사용
+- SCD2 추적 속성은 고객 단위 멤버십 등급만 남기고, PK `customer_unique_id`인 등급 테이블로 분리해 고객당 등급 하나를 DB 제약으로 보장
 
 **결과**
 
-- 분리 후 사람 단위 속성 변경 1건을 증분 수집한 검증에서 `dbt build` 통과
-- 속성이 바뀐 사람의 `dim_customer`에 변경 전후 이력 두 행이 끊김 없이 이어지고, 구간 겹침 0건
+- `city`, `state`를 고객 단위 이력에서 분리해 같은 해시 충돌 테스트 통과
+- 고객 단위 속성 변경 1건을 증분 수집해 `dbt build` 통과
+- 같은 검증에서 속성이 바뀐 고객의 `dim_customer` 이력 두 행이 끊김 없이 이어져 구간 겹침 0건
 
 </details>
 
 ---
 
-### 3. Bronze 같은 배치 재시도 미커밋 객체 정리 후 재업로드: 장애 주입 3종 모두 재시도 성공
+### 3. Data Lake 커밋 Lease Fencing 추가: 만료 소유자 커밋 성공 → 거부
 
-- **문제**: 객체 일부가 올라간 뒤 업로드가 실패하면 같은 `batch_id` 재시도가 `FileExistsError`로 매번 실패
-- **해결**: 메타데이터에 커밋 기록이 없는 배치는 Lease 재확인 후 자기 키 4개만 삭제하고 재업로드
-- **결과**: `manifest.json` PUT 503, Bronze PUT 503, 커밋 `OperationalError` 주입 3종 모두 같은 `batch_id` 재시도 `SUCCESS`
+- **문제**: 사전 Lease 확인과 커밋 사이에 Lease가 만료되면 이전 소유자의 커밋이 버전 검사를 통과해 객체 등록
+- **해결**: 커밋 트랜잭션에서 워터마크 행을 `SELECT ... FOR UPDATE`로 잠그고, Lease 소유자와 만료 시각을 확인한 뒤에만 버전 조건 갱신
+- **결과**: 이전 소유자 커밋을 `TableLeaseOwnershipLostError`로 거부해 객체 등록과 워터마크 버전 변경 없음
 
 <details>
 <summary>상세 보기</summary>
 
 **아키텍처**
 
-![같은 배치 재시도 시 미커밋 객체 삭제 후 재업로드 흐름](images/portfolio/problem4-same-batch-retry-flow.png)
+![커밋 시점 Lease Fencing 흐름](images/portfolio/problem3-lease-fencing.png)
 
 **문제 정의**
 
-- 수집 중 객체 일부가 올라간 뒤 업로드가 실패하면, 같은 `batch_id` 재시도가 `FileExistsError`로 매번 실패
-- 첫 실패는 재시도 가능으로 분류되어 Airflow가 재시도하지만 결과가 같아 해당 시간대 DagRun 실패
-- 객체 키를 `batch_id`로 고정하고 업로드가 기존 키를 거부하는데, 메타데이터 커밋 전에 남은 미커밋 객체를 정리하는 경로가 없는 것을 원인으로 판단
+- 사전 Lease 확인과 커밋 사이에 Lease가 만료되면 이전 소유자의 커밋이 성공으로 끝나 객체 등록
+- 인수자의 커밋은 버전 충돌로 실패하고, 인수자가 올린 객체는 고아 객체로 남을 수 있음
+- 커밋 함수가 버전 조건 갱신만 확인하고 Lease 소유자는 확인하지 않은 것을 원인으로 판단
 
 **해결 과정**
 
-- 남은 객체를 해시로 재사용하는 안은 시도마다 `_run_id`, `_ingested_at` 값이 바뀌어 해시가 일치할 수 없기 때문에 기각
-- `COMMITTED` 행이 없는 객체는 dbt가 읽지 않으므로, 업로드 전 메타데이터에 해당 배치 기록이 없으면 미커밋 객체로 판단
-- Table Lease 소유를 다시 확인한 뒤 자기 배치 키 4개만 삭제하고 재업로드
-- 기존 키 거부와 `IfNoneMatch="*"` 조건부 PUT은 유지해 커밋된 객체 덮어쓰기 차단
+- 커밋 트랜잭션 첫 쿼리에서 워터마크 행을 `SELECT ... FOR UPDATE`로 잠가 커밋 도중 다른 실행의 Lease 인수 차단
+- 잠근 상태에서 Lease 소유자와 만료 시각을 확인한 뒤에만 버전 조건 갱신 진행
+- Lease 조건을 버전 조건 갱신의 WHERE에 합치는 방식은 실패 원인이 구분되지 않아 기각
+- 소유권 상실은 `TableLeaseOwnershipLostError`, 버전 충돌은 `WatermarkConflictError`로 분리
 
 **결과**
 
-- Airflow 스케줄러의 진단 DAG에서 `manifest.json` PUT 503 주입 후 `try_number=2` 재시도 `SUCCESS`, 99,881행 수집, `COMMITTED` 1행
-- Bronze PUT 503, 커밋 `OperationalError` 주입에서도 같은 `batch_id` 재시도 `SUCCESS`
-- 검증 전후 기존 Bronze 메타데이터 585행, 객체 1,177개 변화 없음
+- 직접 호출 재현에서 커밋 시점에 Lease 소유자를 확인해 이전 소유자 커밋을 `TableLeaseOwnershipLostError`로 거부
+- 거부된 커밋은 객체를 등록하지 않고 워터마크 버전도 그대로 유지
+- Lease 만료 시각도 함께 확인해 인수 없이 만료된 소유자의 커밋까지 같은 예외로 거부
 
 </details>
 
